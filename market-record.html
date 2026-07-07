@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>市集紀錄</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f5f0;
+      --panel: #fffefa;
+      --line: #ddd7cc;
+      --ink: #252321;
+      --muted: #746d63;
+      --accent: #2f6f73;
+      --accent-2: #bf5b45;
+      --soft: #e9f1ef;
+      --warn: #fff2db;
+      --shadow: 0 12px 34px rgba(45, 37, 27, .08);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      min-height: 40px;
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+
+    button.secondary {
+      background: #ebe5da;
+      color: var(--ink);
+    }
+
+    button.danger {
+      background: var(--accent-2);
+    }
+
+    button.success {
+      background: #4f7d43;
+    }
+
+    button.icon {
+      width: 40px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 111, 115, .14);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #efebe3;
+      padding: 22px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .event-list {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      overflow: auto;
+    }
+
+    .event-tab {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid transparent;
+      display: grid;
+      gap: 2px;
+      height: auto;
+      padding: 10px 12px;
+    }
+
+    .event-tab strong {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .event-tab span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .event-tab.active {
+      background: var(--panel);
+      border-color: var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    main {
+      min-width: 0;
+      padding: 26px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .top-actions, .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .metric, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      padding: 15px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .panel {
+      overflow: clip;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .55);
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .panel-body {
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid.sale {
+      grid-template-columns: 160px 1.3fr 1fr 130px 160px;
+      align-items: end;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eee9df;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      background: #fbfaf6;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    td.muted, .empty {
+      color: var(--muted);
+    }
+
+    .stock-low {
+      background: var(--warn);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: #25575a;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .empty {
+      padding: 26px 12px;
+      text-align: center;
+    }
+
+    dialog {
+      width: min(760px, calc(100vw - 28px));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0;
+      box-shadow: 0 24px 70px rgba(35, 31, 25, .22);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    dialog::backdrop {
+      background: rgba(30, 27, 23, .36);
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .inventory-editor {
+      display: grid;
+      gap: 10px;
+    }
+
+    .inventory-row {
+      display: grid;
+      grid-template-columns: 1.4fr .8fr .9fr .7fr 40px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        grid-template-rows: auto auto;
+      }
+      .event-list {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(190px, 1fr);
+      }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid, .grid.sale { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      main, aside { padding: 16px; }
+      .metrics { grid-template-columns: 1fr; }
+      .grid, .grid.sale, .inventory-row { grid-template-columns: 1fr; }
+      button.icon { width: 100%; }
+      .top-actions, .row-actions, .dialog-actions { width: 100%; }
+      .top-actions button, .row-actions button, .dialog-actions button { flex: 1; }
+      table { min-width: 620px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <h1>市集紀錄</h1>
+        <p>場次備貨、庫存、售出付款</p>
+      </div>
+      <div class="event-list" id="eventList"></div>
+      <button id="newEventBtn">新增場次</button>
+    </aside>
+
+    <main>
+      <section class="topbar">
+        <div>
+          <h2 id="activeTitle">尚未建立場次</h2>
+          <p class="muted" id="activeDate">新增一個場次開始紀錄</p>
+        </div>
+        <div class="top-actions">
+          <span class="sync-status" id="syncStatus">離線儲存</span>
+          <button class="secondary" id="syncSettingsBtn">同步設定</button>
+          <button class="success" id="syncNowBtn">同步更新</button>
+          <button class="secondary" id="exportBtn">匯出資料</button>
+          <button class="secondary" id="editEventBtn" disabled>編輯場次</button>
+          <button class="danger" id="deleteEventBtn" disabled>刪除場次</button>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <div class="metric"><span>準備件數</span><strong id="metricPrepared">0</strong></div>
+        <div class="metric"><span>剩餘庫存</span><strong id="metricStock">0</strong></div>
+        <div class="metric"><span>售出件數</span><strong id="metricSold">0</strong></div>
+        <div class="metric"><span>銷售金額</span><strong id="metricRevenue">$0</strong></div>
+      </section>
+
+      <section class="panel" id="salePanel">
+        <div class="panel-head">
+          <h3>新增售出</h3>
+        </div>
+        <form class="panel-body" id="saleForm">
+          <div class="grid sale">
+            <label>日期
+              <input type="date" id="saleDate" required>
+            </label>
+            <label>商品名稱
+              <select id="saleProduct" required></select>
+            </label>
+            <label>顏色
+              <select id="saleColor" required></select>
+            </label>
+            <label>價格
+              <input type="number" id="salePrice" min="0" step="1" required>
+            </label>
+            <label>支付方式
+              <select id="salePayment" required>
+                <option>Line pay</option>
+                <option>轉帳</option>
+                <option>paypal</option>
+              </select>
+            </label>
+            <label class="full">備註
+              <textarea id="saleNote"></textarea>
+            </label>
+          </div>
+          <div class="row-actions">
+            <button id="addSaleBtn">加入售出紀錄</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>目前庫存</h3>
+          <span class="pill" id="stockCount">0 款</span>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>商品名稱</th>
+                  <th>顏色</th>
+                  <th>價格</th>
+                  <th>準備數量</th>
+                  <th>已售出</th>
+                  <th>剩餘</th>
+                </tr>
+              </thead>
+              <tbody id="stockBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>售出紀錄</h3>
+          <div class="row-actions">
+            <button class="secondary" id="downloadSalesBtn" disabled>下載 CSV</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>商品名稱</th>
+                  <th>顏色</th>
+                  <th>價格</th>
+                  <th>支付方式</th>
+                  <th>備註</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="salesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="eventDialog">
+    <form method="dialog" id="eventForm">
+      <div class="panel-head">
+        <h3 id="dialogTitle">新增場次</h3>
+      </div>
+      <div class="panel-body">
+        <div class="grid">
+          <label>場次名稱
+            <input id="eventName" required>
+          </label>
+          <label>日期
+            <input type="date" id="eventDate" required>
+          </label>
+          <label class="full">備註
+            <textarea id="eventNote"></textarea>
+          </label>
+        </div>
+        <div class="panel-head" style="padding: 10px 0 0; border: 0; background: transparent;">
+          <h3>本次準備庫存</h3>
+          <button type="button" class="secondary" id="addInventoryRowBtn">新增商品</button>
+        </div>
+        <div class="inventory-editor" id="inventoryEditor"></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="cancelEventBtn">取消</button>
+        <button id="saveEventBtn">儲存場次</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="syncDialog">
+    <form method="dialog" id="syncForm">
+      <div class="panel-head">
+        <h3>同步設定</h3>
+      </div>
+      <div class="panel-body">
+        <label>Google Apps Script Web App 網址
+          <input id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        </label>
+        <p class="muted" style="margin: 0;">手機和電腦填入同一個網址後，就會共用同一份 Google Sheet 資料。</p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="danger" id="clearSyncBtn">取消同步</button>
+        <button type="button" class="secondary" id="cancelSyncBtn">關閉</button>
+        <button id="saveSyncBtn">儲存設定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const storageKey = "market-record-v1";
+    const syncUrlKey = "market-record-sync-url";
+    const emptyState = { activeEventId: null, events: [] };
+    let state = loadState();
+    let editingEventId = null;
+    let syncUrl = localStorage.getItem(syncUrlKey) || "";
+    let syncTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+    const today = () => new Date().toISOString().slice(0, 10);
+    const money = (value) => `$${Number(value || 0).toLocaleString("zh-Hant-TW")}`;
+    const keyOf = (item) => [item.name.trim(), item.color.trim(), Number(item.price || 0)].join("||");
+    const uid = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || emptyState;
+      } catch {
+        return emptyState;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      queueCloudSave();
+    }
+
+    function saveStateLocalOnly() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function activeEvent() {
+      return state.events.find((event) => event.id === state.activeEventId) || null;
+    }
+
+    function preparedRows(event) {
+      const map = new Map();
+      for (const item of event.inventory || []) {
+        const clean = {
+          name: item.name.trim(),
+          price: Number(item.price || 0),
+          color: item.color.trim(),
+          quantity: Number(item.quantity || 0)
+        };
+        if (!clean.name || !clean.color || clean.quantity <= 0) continue;
+        const key = keyOf(clean);
+        const current = map.get(key) || { ...clean, quantity: 0 };
+        current.quantity += clean.quantity;
+        map.set(key, current);
+      }
+      return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "zh-Hant") || a.color.localeCompare(b.color, "zh-Hant"));
+    }
+
+    function stockRows(event) {
+      const rows = preparedRows(event).map((item) => ({ ...item, sold: 0, remaining: item.quantity }));
+      const byKey = new Map(rows.map((row) => [keyOf(row), row]));
+      for (const sale of event.sales || []) {
+        const row = byKey.get(sale.stockKey || keyOf(sale));
+        if (row) {
+          row.sold += 1;
+          row.remaining -= 1;
+        }
+      }
+      return rows;
+    }
+
+    function render() {
+      const event = activeEvent();
+      renderEvents();
+      renderHeader(event);
+      renderMetrics(event);
+      renderStock(event);
+      renderSales(event);
+      renderSaleOptions(event);
+      renderSyncStatus();
+    }
+
+    function renderSyncStatus(message = "") {
+      $("syncStatus").textContent = message || (syncUrl ? "雲端同步已設定" : "離線儲存");
+      $("syncNowBtn").disabled = !syncUrl;
+    }
+
+    function renderEvents() {
+      $("eventList").innerHTML = "";
+      if (!state.events.length) {
+        const div = document.createElement("div");
+        div.className = "empty";
+        div.textContent = "還沒有場次";
+        $("eventList").append(div);
+        return;
+      }
+      for (const event of state.events) {
+        const button = document.createElement("button");
+        button.className = `event-tab${event.id === state.activeEventId ? " active" : ""}`;
+        button.innerHTML = `<strong>${escapeHtml(event.name)}</strong><span>${escapeHtml(event.date || "")}</span>`;
+        button.addEventListener("click", () => {
+          state.activeEventId = event.id;
+          saveState();
+          render();
+        });
+        $("eventList").append(button);
+      }
+    }
+
+    function renderHeader(event) {
+      $("activeTitle").textContent = event ? event.name : "尚未建立場次";
+      $("activeDate").textContent = event ? [event.date, event.note].filter(Boolean).join(" · ") : "新增一個場次開始紀錄";
+      $("editEventBtn").disabled = !event;
+      $("deleteEventBtn").disabled = !event;
+      $("salePanel").classList.toggle("hidden", !event);
+    }
+
+    function renderMetrics(event) {
+      const rows = event ? stockRows(event) : [];
+      const sales = event?.sales || [];
+      $("metricPrepared").textContent = rows.reduce((sum, row) => sum + row.quantity, 0);
+      $("metricStock").textContent = rows.reduce((sum, row) => sum + Math.max(row.remaining, 0), 0);
+      $("metricSold").textContent = sales.length;
+      $("metricRevenue").textContent = money(sales.reduce((sum, sale) => sum + Number(sale.price || 0), 0));
+    }
+
+    function renderStock(event) {
+      const body = $("stockBody");
+      body.innerHTML = "";
+      const rows = event ? stockRows(event) : [];
+      $("stockCount").textContent = `${rows.length} 款`;
+      if (!rows.length) {
+        body.innerHTML = `<tr><td class="empty" colspan="6">尚無庫存</td></tr>`;
+        return;
+      }
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        if (row.remaining <= 1) tr.className = "stock-low";
+        tr.innerHTML = `
+          <td>${escapeHtml(row.name)}</td>
+          <td>${escapeHtml(row.color)}</td>
+          <td>${money(row.price)}</td>
+          <td>${row.quantity}</td>
+          <td>${row.sold}</td>
+          <td><strong>${row.remaining}</strong></td>
+        `;
+        body.append(tr);
+      }
+    }
+
+    function renderSales(event) {
+      const body = $("salesBody");
+      body.innerHTML = "";
+      const sales = event?.sales || [];
+      $("downloadSalesBtn").disabled = !sales.length;
+      if (!sales.length) {
+        body.innerHTML = `<tr><td class="empty" colspan="7">尚無售出紀錄</td></tr>`;
+        return;
+      }
+      [...sales].reverse().forEach((sale) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(sale.date)}</td>
+          <td>${escapeHtml(sale.name)}</td>
+          <td>${escapeHtml(sale.color)}</td>
+          <td>${money(sale.price)}</td>
+          <td>${escapeHtml(sale.payment)}</td>
+          <td>${escapeHtml(sale.note || "")}</td>
+          <td><button class="secondary icon" title="刪除" data-sale-id="${sale.id}">×</button></td>
+        `;
+        body.append(tr);
+      });
+    }
+
+    function renderSaleOptions(event) {
+      const product = $("saleProduct");
+      const color = $("saleColor");
+      product.innerHTML = "";
+      color.innerHTML = "";
+      const available = event ? stockRows(event).filter((row) => row.remaining > 0) : [];
+      const products = [...new Set(available.map((row) => row.name))];
+      if (!products.length) {
+        product.innerHTML = `<option value="">無可售庫存</option>`;
+        color.innerHTML = `<option value="">無可售庫存</option>`;
+        $("addSaleBtn").disabled = true;
+        return;
+      }
+      $("addSaleBtn").disabled = false;
+      product.innerHTML = products.map((name) => `<option>${escapeHtml(name)}</option>`).join("");
+      updateColorOptions();
+    }
+
+    function updateColorOptions() {
+      const event = activeEvent();
+      const selectedProduct = $("saleProduct").value;
+      const available = event ? stockRows(event).filter((row) => row.remaining > 0 && row.name === selectedProduct) : [];
+      $("saleColor").innerHTML = available.map((row) => {
+        const value = `${row.color}||${row.price}`;
+        return `<option value="${escapeHtml(value)}">${escapeHtml(row.color)} · ${money(row.price)} · 剩 ${row.remaining}</option>`;
+      }).join("");
+      updateSalePrice();
+    }
+
+    function updateSalePrice() {
+      const selected = $("saleColor").value;
+      $("salePrice").value = selected ? selected.split("||")[1] : "";
+    }
+
+    function openEventDialog(event = null) {
+      editingEventId = event?.id || null;
+      $("dialogTitle").textContent = event ? "編輯場次" : "新增場次";
+      $("eventName").value = event?.name || "";
+      $("eventDate").value = event?.date || today();
+      $("eventNote").value = event?.note || "";
+      $("inventoryEditor").innerHTML = "";
+      const rows = event?.inventory?.length ? event.inventory : [{ name: "", price: "", color: "", quantity: 1 }];
+      rows.forEach(addInventoryRow);
+      $("eventDialog").showModal();
+    }
+
+    function addInventoryRow(item = { name: "", price: "", color: "", quantity: 1 }) {
+      const row = document.createElement("div");
+      row.className = "inventory-row";
+      row.innerHTML = `
+        <label>商品名稱<input data-field="name" value="${escapeAttr(item.name || "")}" required></label>
+        <label>價錢<input type="number" min="0" step="1" data-field="price" value="${Number(item.price || 0)}" required></label>
+        <label>顏色<input data-field="color" value="${escapeAttr(item.color || "")}" required></label>
+        <label>數量<input type="number" min="1" step="1" data-field="quantity" value="${Number(item.quantity || 1)}" required></label>
+        <button type="button" class="secondary icon" title="刪除">×</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        if ($("inventoryEditor").children.length > 1) row.remove();
+      });
+      $("inventoryEditor").append(row);
+    }
+
+    function saveEvent(event) {
+      event.preventDefault();
+      const inventory = [...$("inventoryEditor").querySelectorAll(".inventory-row")].map((row) => ({
+        name: row.querySelector('[data-field="name"]').value.trim(),
+        price: Number(row.querySelector('[data-field="price"]').value || 0),
+        color: row.querySelector('[data-field="color"]').value.trim(),
+        quantity: Number(row.querySelector('[data-field="quantity"]').value || 0)
+      })).filter((item) => item.name && item.color && item.quantity > 0);
+
+      const payload = {
+        name: $("eventName").value.trim(),
+        date: $("eventDate").value,
+        note: $("eventNote").value.trim(),
+        inventory
+      };
+
+      if (editingEventId) {
+        const target = state.events.find((item) => item.id === editingEventId);
+        Object.assign(target, payload);
+      } else {
+        const newEvent = { id: uid(), ...payload, sales: [] };
+        state.events.unshift(newEvent);
+        state.activeEventId = newEvent.id;
+      }
+      saveState();
+      $("eventDialog").close();
+      render();
+    }
+
+    function addSale(event) {
+      event.preventDefault();
+      const current = activeEvent();
+      if (!current) return;
+      const [color, defaultPrice] = $("saleColor").value.split("||");
+      const row = stockRows(current).find((item) => item.name === $("saleProduct").value && item.color === color && Number(item.price) === Number(defaultPrice));
+      if (!row || row.remaining <= 0) return;
+      const sale = {
+        id: uid(),
+        date: $("saleDate").value,
+        name: $("saleProduct").value,
+        color,
+        price: Number($("salePrice").value || defaultPrice || 0),
+        stockKey: keyOf(row),
+        payment: $("salePayment").value,
+        note: $("saleNote").value.trim()
+      };
+      current.sales.push(sale);
+      $("saleNote").value = "";
+      saveState();
+      render();
+    }
+
+    function deleteSale(id) {
+      const current = activeEvent();
+      if (!current) return;
+      current.sales = current.sales.filter((sale) => sale.id !== id);
+      saveState();
+      render();
+    }
+
+    function deleteEvent() {
+      const current = activeEvent();
+      if (!current) return;
+      if (!confirm(`刪除「${current.name}」？`)) return;
+      state.events = state.events.filter((event) => event.id !== current.id);
+      state.activeEventId = state.events[0]?.id || null;
+      saveState();
+      render();
+    }
+
+    function download(filename, text, type = "text/plain") {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportData() {
+      download(`市集紀錄-${today()}.json`, JSON.stringify(state, null, 2), "application/json");
+    }
+
+    function downloadSalesCsv() {
+      const current = activeEvent();
+      if (!current) return;
+      const headers = ["日期", "商品名稱", "顏色", "價格", "支付方式", "備註"];
+      const rows = current.sales.map((sale) => [sale.date, sale.name, sale.color, sale.price, sale.payment, sale.note || ""]);
+      const csv = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\n");
+      download(`${current.name}-售出紀錄.csv`, `\ufeff${csv}`, "text/csv;charset=utf-8");
+    }
+
+    function csvCell(value) {
+      return `"${String(value ?? "").replaceAll('"', '""')}"`;
+    }
+
+    function openSyncDialog() {
+      $("syncUrl").value = syncUrl;
+      $("syncDialog").showModal();
+    }
+
+    async function saveSyncSettings(event) {
+      event.preventDefault();
+      syncUrl = $("syncUrl").value.trim();
+      if (syncUrl) {
+        localStorage.setItem(syncUrlKey, syncUrl);
+        renderSyncStatus("正在讀取雲端");
+        await loadCloudState();
+      } else {
+        localStorage.removeItem(syncUrlKey);
+        render();
+      }
+      $("syncDialog").close();
+    }
+
+    function clearSyncSettings() {
+      syncUrl = "";
+      localStorage.removeItem(syncUrlKey);
+      $("syncDialog").close();
+      render();
+    }
+
+    function queueCloudSave() {
+      if (!syncUrl) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        saveCloudState();
+      }, 450);
+    }
+
+    async function saveCloudState() {
+      if (!syncUrl) return;
+      renderSyncStatus("正在同步");
+      try {
+        await fetch(syncUrl, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            action: "save",
+            state,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        renderSyncStatus("已送出同步");
+      } catch {
+        renderSyncStatus("同步失敗");
+      }
+    }
+
+    function loadCloudState() {
+      if (!syncUrl) return Promise.resolve();
+      renderSyncStatus("正在讀取雲端");
+      return new Promise((resolve) => {
+        const callbackName = `marketRecordSync${Date.now()}`;
+        const script = document.createElement("script");
+        const cleanup = () => {
+          delete window[callbackName];
+          script.remove();
+          resolve();
+        };
+        window[callbackName] = (payload) => {
+          if (payload?.updatedAt && payload?.state?.events) {
+            state = payload.state;
+            saveStateLocalOnly();
+            render();
+            renderSyncStatus("雲端資料已更新");
+          } else {
+            saveCloudState();
+            renderSyncStatus("已建立雲端資料");
+          }
+          cleanup();
+        };
+        script.onerror = () => {
+          renderSyncStatus("讀取失敗");
+          cleanup();
+        };
+        const joiner = syncUrl.includes("?") ? "&" : "?";
+        script.src = `${syncUrl}${joiner}action=load&callback=${callbackName}&t=${Date.now()}`;
+        document.body.append(script);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, "&#096;");
+    }
+
+    $("newEventBtn").addEventListener("click", () => openEventDialog());
+    $("editEventBtn").addEventListener("click", () => openEventDialog(activeEvent()));
+    $("deleteEventBtn").addEventListener("click", deleteEvent);
+    $("syncSettingsBtn").addEventListener("click", openSyncDialog);
+    $("syncNowBtn").addEventListener("click", loadCloudState);
+    $("syncForm").addEventListener("submit", saveSyncSettings);
+    $("clearSyncBtn").addEventListener("click", clearSyncSettings);
+    $("cancelSyncBtn").addEventListener("click", () => $("syncDialog").close());
+    $("cancelEventBtn").addEventListener("click", () => $("eventDialog").close());
+    $("addInventoryRowBtn").addEventListener("click", () => addInventoryRow());
+    $("eventForm").addEventListener("submit", saveEvent);
+    $("saleForm").addEventListener("submit", addSale);
+    $("saleProduct").addEventListener("change", updateColorOptions);
+    $("saleColor").addEventListener("change", updateSalePrice);
+    $("salesBody").addEventListener("click", (event) => {
+      const id = event.target?.dataset?.saleId;
+      if (id) deleteSale(id);
+    });
+    $("exportBtn").addEventListener("click", exportData);
+    $("downloadSalesBtn").addEventListener("click", downloadSalesCsv);
+    $("saleDate").value = today();
+
+    render();
+    if (syncUrl) loadCloudState();
+  </script>
+</body>
+</html>
